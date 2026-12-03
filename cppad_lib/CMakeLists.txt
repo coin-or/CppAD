@@ -74,4 +74,7 @@ TARGET_LINK_LIBRARIES(cppad_lib ${colpack_libs} )
 #  RUNTIME DESTINATION bin
 #  LIBRARY DESTINATION lib
 #  ARCHIVE DESTINATION lib/static)
-INSTALL(TARGETS cppad_lib DESTINATION ${cppad_abs_libdir})
+INSTALL(TARGETS cppad_lib
+        LIBRARY DESTINATION ${cppad_abs_libdir}
+        ARCHIVE DESTINATION ${cppad_abs_libdir}
+        RUNTIME DESTINATION bin)
