@@ -21,14 +21,14 @@
 Release Notes for 2026
 ######################
 
-pull_266 Branch
-***************
+mm-dd
+*****
+
+12-04
+=====
 Fix the location where cmake was installing the cppad_lib dll on windows.
 To be more specific, when it is a windows dll it is installed in
 :ref:`cmake@cppad_prefix@CMAKE_INSTALL_BINDIR` .
-
-mm-dd
-*****
 
 11-09
 =====
