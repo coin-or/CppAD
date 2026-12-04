@@ -77,4 +77,4 @@ TARGET_LINK_LIBRARIES(cppad_lib ${colpack_libs} )
 INSTALL(TARGETS cppad_lib
         LIBRARY DESTINATION ${cppad_abs_libdir}
         ARCHIVE DESTINATION ${cppad_abs_libdir}
-        RUNTIME DESTINATION bin)
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
