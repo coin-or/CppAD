@@ -223,7 +223,7 @@ fi
 # --------------------------------------------------------------------------
 # Execute the test
 echo "./test_one.exe"
-if ! ./test_one.exe
+if ! ./test_one.exe 2> test_one.err
 then
     cat test_one.err
     exit 1

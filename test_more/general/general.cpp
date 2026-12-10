@@ -73,6 +73,7 @@ extern bool base2ad(void);
 extern bool base_adolc(void);
 extern bool base_alloc_test(void);
 extern bool base_complex(void);
+extern bool bool_setvec(void);
 extern bool bool_sparsity(void);
 extern bool check_simple_vector(void);
 extern bool chkpoint_one(void);
@@ -197,6 +198,7 @@ int main(void)
     Run( azmul,           "azmul"          );
     Run( base2ad,         "base2ad"        );
     Run( base_complex,    "base_complex"   );
+    Run( bool_setvec,      "bool_setvec"   );
     Run( bool_sparsity,   "bool_sparsity"  );
     Run( check_simple_vector, "check_simple_vector" );
     Run( chkpoint_one,    "chkpoint_one"   );

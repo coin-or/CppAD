@@ -2,7 +2,7 @@
 # vim: set expandtab:
 # SPDX-License-Identifier: EPL-2.0 OR GPL-2.0-or-later
 # SPDX-FileCopyrightText: Bradley M. Bell <bradbell@seanet.com>
-# SPDX-FileContributor: 2003-22 Bradley M. Bell
+# SPDX-FileContributor: 2003-26 Bradley M. Bell
 # ----------------------------------------------------------------------------
 name=`echo $0 | sed -e 's|^bug/||' -e 's|\.sh$||'`
 if [ "$0" != "bug/$name.sh" ]
@@ -62,11 +62,20 @@ int main(int argc, char** argv)
 }
 EOF
 cxx_flags='-Wall -pedantic-errors -Wshadow -Wconversion -g -O0'
-eigen_dir="/usr/include/eigen3"
-echo "g++ -std=c++14 -I../../include -isystem $eigen_dir \
-    -L $LD_LIBRARY_PATH -lcppad_lib $cxx_flags $name.cpp -o $name"
-g++ -std=c++14 -I../../include -isystem $eigen_dir \
-    -L $LD_LIBRARY_PATH -lcppad_lib $cxx_flags $name.cpp -o $name
+command="
+    g++
+    -std=c++14
+    -I../../include
+    -I../../build/prefix/include
+    -isystem /usr/include/eigen3
+    -L $LD_LIBRARY_PATH
+    -lcppad_lib
+    $cxx_flags
+    $name.cpp
+    -o $name
+"
+echo $command
+$command
 #
 echo "build/bug/$name"
 if ! ./$name

@@ -24,6 +24,11 @@ Release Notes for 2026
 mm-dd
 *****
 
+12-10
+=====
+Fix a bug in boolean sparsity patterns; see
+`issue 267 <https://github.com/coin-or/CppAD/issues/267>`_ .
+
 12-04
 =====
 Fix the location where cmake was installing the cppad_lib dll on windows.

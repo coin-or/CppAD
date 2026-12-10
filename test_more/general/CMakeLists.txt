@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: EPL-2.0 OR GPL-2.0-or-later
 # SPDX-FileCopyrightText: Bradley M. Bell <bradbell@seanet.com>
-# SPDX-FileContributor: 2003-24 Bradley M. Bell
+# SPDX-FileContributor: 2003-26 Bradley M. Bell
 # ----------------------------------------------------------------------------
 # Build the test_more/general tests
 #
@@ -85,6 +85,7 @@ SET(source_list
     hes_sparsity.cpp
     jacobian.cpp
     json_graph.cpp
+    local/bool_setvec.cpp
     local/is_pod.cpp
     local/json_lexer.cpp
     local/json_parser.cpp
