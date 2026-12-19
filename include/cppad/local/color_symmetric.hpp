@@ -119,6 +119,12 @@ void color_symmetric_cppad(
     // which colors are forbidden for this row
     CppAD::vector<bool> forbidden(m);
 
+    // in_row[j] is true if (i1, j) has non-zero sparsity, where i1 is the
+    // row currently being colored (it is false for all j between rows)
+    CppAD::vector<bool> in_row(m);
+    for(size_t j = 0; j < m; j++)
+        in_row[j] = false;
+
     // must start with row zero so that we remove results computed for it
     for(size_t o1 = 0; o1 < m; o1++) // for each row that appears (in order)
     if( color[ order2row[o1] ] < m )
@@ -152,6 +158,16 @@ void color_symmetric_cppad(
         }
         // -----------------------------------------------------
         // Forbid grouping with rows that this row would destroy results for
+        //
+        // in_row: set for row i1 (the loop below tests this vector in place
+        // of calling pattern.is_element(i1, j2) for each pair that is needed)
+        {   typename SetVector::const_iterator pattern_itr(pattern, i1);
+            size_t j = *pattern_itr;
+            while( j != pattern.end() )
+            {   in_row[j] = true;
+                j = *(++pattern_itr);
+            }
+        }
         for(size_t o2 = 0; o2 < o1; o2++)
         {   size_t i2 = order2row[o2];
             size_t c2 = color[i2];
@@ -160,9 +176,17 @@ void color_symmetric_cppad(
             {   size_t j2 = *itr2;
                 // row i2 needs pair (i2, j2).
                 // Forbid grouping with i1 if (i1, j2) has non-zero sparsity
-                if( pattern.is_element(i1, j2) )
+                if( in_row[j2] )
                     forbidden[c2] = true;
                 itr2++;
+            }
+        }
+        // in_row: restore to all false
+        {   typename SetVector::const_iterator pattern_itr(pattern, i1);
+            size_t j = *pattern_itr;
+            while( j != pattern.end() )
+            {   in_row[j] = false;
+                j = *(++pattern_itr);
             }
         }
 
