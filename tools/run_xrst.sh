@@ -83,7 +83,7 @@ do
         ;;
 
         --external_links)
-        extra_flags+=" $1 --link_timeout 10"
+        extra_flags+=" $1 --skip_redirect --link_timeout 10"
         ;;
 
         *)
