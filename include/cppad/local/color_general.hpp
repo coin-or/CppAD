@@ -91,6 +91,9 @@ void color_general_cppad(
     CPPAD_ASSERT_UNKNOWN( color.size() == m  );
     // END_COLOR_GENERAL_CPPAD
     //
+    // const_iterator
+    using const_iterator = typename SetVector::const_iterator;
+    //
     size_t K = row.size();
     size_t n = pattern.end();
     //
@@ -98,9 +101,7 @@ void color_general_cppad(
     // by the set ( row[k], col[k] ) for k = 0, ... , K-1.
 
     // row_need
-    CppAD::vector<bool> row_need(m);
-    for(size_t i = 0; i < m; i++)
-            row_need[i] = false;
+    CppAD::vector<bool> row_need(m, false);
 
     // row_need, c2r_need, r2c_need
     SetVector c2r_need, r2c_need;
@@ -127,7 +128,7 @@ void color_general_cppad(
     SetVector in_P_not_need;
     in_P_not_need.resize(n, m);
     for(size_t i = 0; i < m; i++)
-    {   typename SetVector::const_iterator pattern_itr(pattern, i);
+    {   const_iterator pattern_itr(pattern, i);
         size_t j = *pattern_itr;
         while( j != pattern.end() )
         {   if( ! c2r_need.is_element(j , i) )
@@ -170,11 +171,11 @@ void color_general_cppad(
         // Forbid colors for which this row would destroy results:
         //
         // for each column that is non-zero for this row
-        typename SetVector::const_iterator pattern_itr(pattern, i);
+        const_iterator pattern_itr(pattern, i);
         size_t j = *pattern_itr;
         while( j != pattern.end() )
         {   // for each row that row that needs this column
-            typename SetVector::const_iterator itr(c2r_need, j);
+            const_iterator itr(c2r_need, j);
             size_t r = *itr;
             while( r != c2r_need.end() )
             {   // if this is not the same row, forbid its color
@@ -192,12 +193,12 @@ void color_general_cppad(
         //
         // If j in JN(i) and j in JN(r) where r < i, then j in JP(i) and
         //  forbidden[ color[r] ] = true
-        typename SetVector::const_iterator r2c_itr(r2c_need, i);
+        const_iterator r2c_itr(r2c_need, i);
         j = *r2c_itr;                // j in JN(i)
         while( j != r2c_need.end() )
         {   // For each row that is non-zero for this column
             // (the appear rows have already been checked above).
-            typename SetVector::const_iterator itr(in_P_not_need, j);
+            const_iterator itr(in_P_not_need, j);
             size_t r = *itr;        // j in JP(r) not in JN(r)
             while( r != in_P_not_need.end() )
             {   // if this is not the same row, forbid its color

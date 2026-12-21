@@ -105,6 +105,9 @@ void color_symmetric_cppad(
     CPPAD_ASSERT_UNKNOWN( col.size()   == row.size() );
     // END_COLOR_SYMMETRIC_CPPAD
     //
+    // const_iterator
+    using const_iterator = typename SetVector::const_iterator;
+    //
     // K
     size_t K = row.size();
     //
@@ -170,7 +173,7 @@ void color_symmetric_cppad(
             // Forbid rows i2 != i1 that have non-zero sparsity at (i2, j1).
             // Note that this is the same as non-zero sparsity at (j1, i2)
             // j1 is in JP(i2)
-            typename SetVector::const_iterator pattern_itr(pattern, j1);
+            const_iterator pattern_itr(pattern, j1);
             size_t i2 = *pattern_itr;
             while( i2 != pattern.end() )
             {   size_t c2 = color[i2];
@@ -186,7 +189,7 @@ void color_symmetric_cppad(
         // in_row = JP(i1)
         // The loop below tests this vector in place
         // of calling pattern.is_element(i1, j2) for each pair that is needed)
-        {   typename SetVector::const_iterator pattern_itr(pattern, i1);
+        {   const_iterator pattern_itr(pattern, i1);
             size_t j = *pattern_itr;
             while( j != pattern.end() )
             {   in_row[j] = true;
@@ -211,7 +214,7 @@ void color_symmetric_cppad(
             }
         }
         // in_row: restore to all false
-        {   typename SetVector::const_iterator pattern_itr(pattern, i1);
+        {   const_iterator pattern_itr(pattern, i1);
             size_t j = *pattern_itr;
             while( j != pattern.end() )
             {   in_row[j] = false;
