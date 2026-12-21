@@ -13,6 +13,11 @@
 CppAD Coloring Algorithm for a Symmetric Sparse Matrix
 ######################################################
 
+Purpose
+*******
+Determine which rows of a symmetric sparse matrix can be computed
+at the same time.
+
 Syntax
 ******
 ::
@@ -24,10 +29,6 @@ Prototype
 {xrst_literal ,
     BEGIN_COLOR_SYMMETRIC_CPPAD, END_COLOR_SYMMETRIC_CPPAD
 }
-
-SizeVector
-**********
-is a :ref:`SimpleVector-name` class with elements of type size_t.
 
 SetVector
 *********
@@ -44,7 +45,7 @@ which is also the number or rows and columns in the matrix.
 
 row, col
 ********
-row (col) is a vector specifying which row (col) indices to compute.
+row (col) is a vector specifying which row (column) indices to compute.
 These two vectors must have the same size.
 
 Input
@@ -145,9 +146,7 @@ void color_symmetric_cppad(
 
     // in_row[j] is true if (i1, j) has non-zero sparsity, where i1 is the
     // row currently being colored (it is false for all j between rows)
-    CppAD::vector<bool> in_row(m);
-    for(size_t j = 0; j < m; j++)
-        in_row[j] = false;
+    CppAD::vector<bool> in_row(m, false);
 
     // must start with row zero so that we remove results computed for it
     for(size_t o1 = 0; o1 < m; o1++) // for each row that appears (in order)

@@ -123,6 +123,7 @@ echo_log_eval() {
         fi
     else
         if $sed $top_srcdir/check_all.tmp \
+            -e '/usr/include/c++/.*warning:/d' \
             -e '/temp_file.cpp:.*warning.*tmpnam/d' \
             -e '/forward.hpp:187:.*warning.*outside array bounds/d' \
             -e '/reverse.hpp:151:.*warning.*outside array bounds/d' \

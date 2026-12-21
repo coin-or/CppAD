@@ -2,65 +2,83 @@
 # define CPPAD_LOCAL_COLOR_GENERAL_HPP
 // SPDX-License-Identifier: EPL-2.0 OR GPL-2.0-or-later
 // SPDX-FileCopyrightText: Bradley M. Bell <bradbell@seanet.com>
-// SPDX-FileContributor: 2003-24 Bradley M. Bell
+// SPDX-FileContributor: 2003-26 Bradley M. Bell
 // ----------------------------------------------------------------------------
 
 # include <cppad/configure.hpp>
 # include <cppad/local/cppad_colpack.hpp>
+/*
+{xrst_begin color_general_cppad dev}
 
-namespace CppAD { namespace local { // BEGIN_CPPAD_LOCAL_NAMESPACE
-/*!
-\file color_general.hpp
-Coloring algorithm for a general sparse matrix.
-*/
-// --------------------------------------------------------------------------
-/*!
-Determine which rows of a general sparse matrix can be computed together;
-i.e., do not have non-zero entries with the same column index.
+CppAD's Coloring Algorithm for a General Sparse Matrix
+######################################################
 
-\tparam SizeVector
-is a simple vector class with elements of type size_t.
+Purpose
+*******
+Determine which rows of a general sparse matrix can be computed
+at the same time.
 
-\tparam SetVector
-is vector_of_sets class.
+Syntax
+******
+::
 
-\param pattern [in]
+    color_general_cppad(pattern, row, col, color)
+
+Prototype
+*********
+{xrst_literal ,
+    BEGIN_COLOR_GENERAL_CPPAD, END_COLOR_GENERAL_CPPAD
+}
+
+SizeVector
+**********
+is a :ref:`SimpleVector-name` class with elements of type size_t.
+
+SetVector
+*********
+is a :ref:`SetVector-name` class.
+
+pattern
+*******
 Is a representation of the sparsity pattern for the matrix.
 
-\param row [in]
-is a vector specifying which row indices to compute.
+m
+*
+We use m for the number of sets in the pattern
+which is also the number or rows in the matrix.
 
-\param col [in]
-is a vector, with the same size as row,
-that specifies which column indices to compute.
-For each  valid index k, the index pair
-<code>(row[k], col[k])</code> must be present in the sparsity pattern.
+row, col
+********
+row (col) is a vector specifying which row (column) indices to compute.
+These two vectors must have the same size.
+For each valid index k, the pair (row[k], col[k])
+must be present in the sparsity pattern.
 It may be that some entries in the sparsity pattern do not need to be computed;
-i.e, do not appear in the set of
-<code>(row[k], col[k])</code> entries.
+i.e, do not appear in the set of (row[k], col[k]) entries.
 
-\param color [out]
+color
+*****
 is a vector with size m.
 The input value of its elements does not matter.
+
 Upon return, it is a coloring for the rows of the sparse matrix.
-\n
-\n
-If for some i, <code>color[i] == m</code>, then
-the i-th row does not appear in the vector row.
-Otherwise, <code>color[i] < m</code>.
-\n
-\n
-Suppose two different rows, <code>i != r</code> have the same color and
-column index j is such that both of the pairs
-<code>(i, j)</code> and <code>(r, j)</code> appear in the sparsity pattern.
-It follows that neither of these pairs appear in the set of
-<code>(row[k], col[k])</code> entries.
-\n
-\n
+If color[i] == m, then there is no index k for which row[k] == i.
+Otherwise color[i] < m.
+
+#.  Let JP(i) = {j : (i, j) is in the sparsity pattern}.
+
+#.  Let JN(i) = {col[k] : row[k]==i for some k}
+
+#.  If i1 != i2 and color[i1] == color[i2],
+    then JN(i1) intersect JP(i2) is empty.
+
+
 This routine tries to minimize, with respect to the choice of colors,
-the maximum, with respct to k, of <code>color[ row[k] ]</code>
-(not counting the indices k for which row[k] == m).
+the maximum, with respect to k, of color[ row[k] ].
+{xrst_end color_general_cppad}
 */
+namespace CppAD { namespace local { // BEGIN_CPPAD_LOCAL_NAMESPACE
+// BEGIN_COLOR_GENERAL_CPPAD
 template <class SetVector, class SizeVector>
 void color_general_cppad(
     const SetVector&        pattern ,
@@ -68,62 +86,64 @@ void color_general_cppad(
     const SizeVector&       col     ,
     CppAD::vector<size_t>&  color   )
 {
-    size_t K = row.size();
     size_t m = pattern.n_set();
+    CPPAD_ASSERT_UNKNOWN( col.size() == row.size() );
+    CPPAD_ASSERT_UNKNOWN( color.size() == m  );
+    // END_COLOR_GENERAL_CPPAD
+    //
+    size_t K = row.size();
     size_t n = pattern.end();
-
-    CPPAD_ASSERT_UNKNOWN( size_t( col.size() )   == K );
-    CPPAD_ASSERT_UNKNOWN( size_t( color.size() ) == m );
-
-    // We define the set of rows, columns, and pairs that appear
+    //
+    // We define the set of rows, columns, and pairs that are needed
     // by the set ( row[k], col[k] ) for k = 0, ... , K-1.
 
-    // initialize rows that appear
-    CppAD::vector<bool> row_appear(m);
+    // row_need
+    CppAD::vector<bool> row_need(m);
     for(size_t i = 0; i < m; i++)
-            row_appear[i] = false;
+            row_need[i] = false;
 
-    // rows and columns that appear
-    SetVector c2r_appear, r2c_appear;
-    c2r_appear.resize(n, m);
-    r2c_appear.resize(m, n);
+    // row_need, c2r_need, r2c_need
+    SetVector c2r_need, r2c_need;
+    c2r_need.resize(n, m);
+    r2c_need.resize(m, n);
     for(size_t k = 0;  k < K; k++)
     {   CPPAD_ASSERT_KNOWN( pattern.is_element(row[k], col[k]) ,
             "color_general_cppad: requesting value for a matrix element\n"
             "that is not in the matrice's sparsity pattern.\n"
             "Such a value must be zero."
         );
-        row_appear[ row[k] ] = true;
-        c2r_appear.post_element(col[k], row[k]);
-        r2c_appear.post_element(row[k], col[k]);
+        row_need[ row[k] ] = true;
+        c2r_need.post_element(col[k], row[k]);
+        r2c_need.post_element(row[k], col[k]);
     }
     // process posts
     for(size_t j = 0; j < n; ++j)
-        c2r_appear.process_post(j);
+        c2r_need.process_post(j);
     for(size_t i = 0; i < m; ++i)
-        r2c_appear.process_post(i);
-
-    // for each column, which rows are non-zero and do not appear
-    SetVector not_appear;
-    not_appear.resize(n, m);
+        r2c_need.process_post(i);
+    //
+    // in_P_not_need
+    // (column, row) pairs that are in P and not needed
+    SetVector in_P_not_need;
+    in_P_not_need.resize(n, m);
     for(size_t i = 0; i < m; i++)
     {   typename SetVector::const_iterator pattern_itr(pattern, i);
         size_t j = *pattern_itr;
         while( j != pattern.end() )
-        {   if( ! c2r_appear.is_element(j , i) )
-                not_appear.post_element(j, i);
+        {   if( ! c2r_need.is_element(j , i) )
+                in_P_not_need.post_element(j, i);
             j = *(++pattern_itr);
         }
     }
     // process posts
     for(size_t j = 0; j < n; ++j)
-        not_appear.process_post(j);
+        in_P_not_need.process_post(j);
 
     // initial coloring
     color.resize(m);
     size_t ell = 0;
     for(size_t i = 0; i < m; i++)
-    {   if( row_appear[i] )
+    {   if( row_need[i] )
             color[i] = ell++;
         else
             color[i] = m;
@@ -153,39 +173,44 @@ void color_general_cppad(
         typename SetVector::const_iterator pattern_itr(pattern, i);
         size_t j = *pattern_itr;
         while( j != pattern.end() )
-        {   // for each row that appears with this column
-            typename SetVector::const_iterator c2r_itr(c2r_appear, j);
-            size_t r = *c2r_itr;
-            while( r != c2r_appear.end() )
+        {   // for each row that row that needs this column
+            typename SetVector::const_iterator itr(c2r_need, j);
+            size_t r = *itr;
+            while( r != c2r_need.end() )
             {   // if this is not the same row, forbid its color
-                if( (r < i) && (color[r] < m) )
+                if( (r < i) && (color[r] < m) ) {
+                    //
+                    // j in JP(i) and j in JN(r)
                     forbidden[ color[r] ] = true;
-                r = *(++c2r_itr);
+                }
+                r = *(++itr);
             }
             j = *(++pattern_itr);
         }
-
-
         // -----------------------------------------------------
         // Forbid colors that destroy results needed for this row.
         //
-        // for each column that appears with this row
-        typename SetVector::const_iterator r2c_itr(r2c_appear, i);
-        j = *r2c_itr;
-        while( j != r2c_appear.end() )
+        // If j in JN(i) and j in JN(r) where r < i, then j in JP(i) and
+        //  forbidden[ color[r] ] = true
+        typename SetVector::const_iterator r2c_itr(r2c_need, i);
+        j = *r2c_itr;                // j in JN(i)
+        while( j != r2c_need.end() )
         {   // For each row that is non-zero for this column
             // (the appear rows have already been checked above).
-            typename SetVector::const_iterator not_itr(not_appear, j);
-            size_t r = *not_itr;
-            while( r != not_appear.end() )
+            typename SetVector::const_iterator itr(in_P_not_need, j);
+            size_t r = *itr;        // j in JP(r) not in JN(r)
+            while( r != in_P_not_need.end() )
             {   // if this is not the same row, forbid its color
-                if( (r < i) && (color[r] < m) )
+                if( (r < i) && (color[r] < m) ) {
+                    //
+                    // j in JN(i) and j in JP(r) and j not in JN(r)
+                    // Note that if j in JN(r) this is already true
                     forbidden[ color[r] ] = true;
-                r = *(++not_itr);
+                }
+                r = *(++itr);
             }
             j = *(++r2c_itr);
         }
-
         // pick the color with smallest index
         ell = 0;
         while( forbidden[ell] )

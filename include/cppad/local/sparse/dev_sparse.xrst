@@ -12,6 +12,7 @@ Contents
 {xrst_toc_table
     include/cppad/local/sparse/setvector.xrst
     include/cppad/local/color_symmetric.hpp
+    include/cppad/local/color_general.hpp
 }
 
 {xrst_end dev_sparse}
