@@ -5,71 +5,92 @@
 
 // SPDX-License-Identifier: EPL-2.0 OR GPL-2.0-or-later
 // SPDX-FileCopyrightText: Bradley M. Bell <bradbell@seanet.com>
-// SPDX-FileContributor: 2003-24 Bradley M. Bell
+// SPDX-FileContributor: 2003-26 Bradley M. Bell
 // ----------------------------------------------------------------------------
+/*
+{xrst_begin color_symmetric_cppad dev}
 
-namespace CppAD { namespace local { // BEGIN_CPPAD_LOCAL_NAMESPACE
-/*!
-\file color_symmetric.hpp
-Coloring algorithm for a symmetric sparse matrix.
-*/
-// --------------------------------------------------------------------------
-/*!
-CppAD algorithm for determining which rows of a symmetric sparse matrix can be
-computed together.
+CppAD Coloring Algorithm for a Symmetric Sparse Matrix
+######################################################
 
-\tparam SizeVector
-is a simple vector class with elements of type size_t.
+Syntax
+******
+::
 
-\tparam SetVector
-is a vector_of_sets class.
+    color_symmetric_cppad(pattern, row, col, color)
 
-\param pattern [in]
+Prototype
+*********
+{xrst_literal ,
+    BEGIN_COLOR_SYMMETRIC_CPPAD, END_COLOR_SYMMETRIC_CPPAD
+}
+
+SizeVector
+**********
+is a :ref:`SimpleVector-name` class with elements of type size_t.
+
+SetVector
+*********
+is a :ref:`SetVector-name` class.
+
+pattern
+*******
 Is a representation of the sparsity pattern for the matrix.
 
-\param row [in/out]
-is a vector specifying which row indices to compute.
+m
+*
+We use m for the number of sets in the pattern
+which is also the number or rows and columns in the matrix.
 
-\param col [in/out]
-is a vector, with the same size as row,
-that specifies which column indices to compute.
-\n
-\n
-Input:
-For each  valid index k, the index pair
-<code>(row[k], col[k])</code> must be present in the sparsity pattern.
+row, col
+********
+row (col) is a vector specifying which row (col) indices to compute.
+These two vectors must have the same size.
+
+Input
+=====
+For each valid index k, the pair (row[k], col[k])
+must be present in the sparsity pattern.
 It may be that some entries in the sparsity pattern do not need to be computed;
-i.e, do not appear in the set of
-<code>(row[k], col[k])</code> entries.
-\n
-\n
-Output:
-On output, some of row and column indices may have been swapped
-\code
-    std::swap( row[k], col[k] )
-\endcode
-So the the the color for row[k] can be used to compute entry
-(row[k], col[k]).
+i.e, do not appear in the set of (row[k], col[k]) entries.
 
-\param color [out]
+Output
+======
+On output, some of row and column indices may have been swapped; i.e.,
+::
+
+    std::swap( row[k], col[k] )
+
+This is done so that
+color for row[k] can be used to compute the(row[k], col[k]) entry of the
+symmetric matrix.
+
+color
+*****
 is a vector with size m.
 The input value of its elements does not matter.
-Upon return, it is a coloring for the rows of the sparse matrix.
-Note that if color[i] == m, then there is no index k for which
+
+Upon return, color is a coloring for the rows of the sparse matrix.
+If color[i] == m, then there is no index k for which
 row[k] == i (for the return value of row).
-\n
-\n
-Fix any (i, j) in the sparsity pattern.
-Suppose that there is a row index i1 with
-i1 != i, color[i1] == color[i] and (i1, j) is in the sparsity pattern.
-If follows that for all j1 with
-j1 != j and color[j1] == color[j],
-(j1, i ) is not in the sparsity pattern.
-\n
-\n
+
+#.  Let JP(i) = {j : (i, j) is in the sparsity pattern}.
+
+#.  Let JN(i) = {col[k] : row[k]==i for some k}
+    union
+    {row[k] : col[k]==i for some k}.
+
+#.  If i1 != i2 and color[i1] == color[i2],
+    then JN(i1) intersect JP(i2) is empty.
+
 This routine tries to minimize, with respect to the choice of colors,
-the maximum, with respect to k, of <code>color[ row[k] ]</code>.
+the maximum, with respect to k, of color[ row[k] ].
+{xrst_end color_symmetric_cppad}
 */
+
+namespace CppAD { namespace local { // BEGIN_CPPAD_LOCAL_NAMESPACE
+
+// BEGIN_COLOR_SYMMETRIC_CPPAD
 template <class SetVector>
 void color_symmetric_cppad(
     const SetVector&        pattern   ,
@@ -77,12 +98,15 @@ void color_symmetric_cppad(
     CppAD::vector<size_t>&  col       ,
     CppAD::vector<size_t>&  color     )
 {
-    size_t K = row.size();
     size_t m = pattern.n_set();
     CPPAD_ASSERT_UNKNOWN( m == pattern.end() );
     CPPAD_ASSERT_UNKNOWN( color.size() == m );
-    CPPAD_ASSERT_UNKNOWN( col.size()   == K );
-
+    CPPAD_ASSERT_UNKNOWN( col.size()   == row.size() );
+    // END_COLOR_SYMMETRIC_CPPAD
+    //
+    // K
+    size_t K = row.size();
+    //
     // row, column pairs that appear in ( row[k], col[k] )
     CppAD::vector< std::set<size_t> > pair_needed(m);
     std::set<size_t>::iterator itr1, itr2;
@@ -137,15 +161,16 @@ void color_symmetric_cppad(
             forbidden[c2] = false;
 
         // -----------------------------------------------------
-        // Forbid grouping with rows that would destroy results that are
-        // needed for this row.
+        // Forbid grouping with rows i2 that would destroy results that are
+        // needed for this row i1; i.e., JN(i1) intersects JP(i2).
         itr1 = pair_needed[i1].begin();
         while( itr1 != pair_needed[i1].end() )
-        {   // entry (i1, j1) is needed for this row
+        {   // entry (i1, j1) is needed for this row; j1 is in JN(i1)
             size_t j1 = *itr1;
-
+            //
             // Forbid rows i2 != i1 that have non-zero sparsity at (i2, j1).
             // Note that this is the same as non-zero sparsity at (j1, i2)
+            // j1 is in JP(i2)
             typename SetVector::const_iterator pattern_itr(pattern, j1);
             size_t i2 = *pattern_itr;
             while( i2 != pattern.end() )
@@ -159,7 +184,8 @@ void color_symmetric_cppad(
         // -----------------------------------------------------
         // Forbid grouping with rows that this row would destroy results for
         //
-        // in_row: set for row i1 (the loop below tests this vector in place
+        // in_row = JP(i1)
+        // The loop below tests this vector in place
         // of calling pattern.is_element(i1, j2) for each pair that is needed)
         {   typename SetVector::const_iterator pattern_itr(pattern, i1);
             size_t j = *pattern_itr;
@@ -171,13 +197,17 @@ void color_symmetric_cppad(
         for(size_t o2 = 0; o2 < o1; o2++)
         {   size_t i2 = order2row[o2];
             size_t c2 = color[i2];
+            //
+            // itr2 = JN(i2)
             itr2 = pair_needed[i2].begin();
             while( itr2 != pair_needed[i2].end() )
             {   size_t j2 = *itr2;
                 // row i2 needs pair (i2, j2).
                 // Forbid grouping with i1 if (i1, j2) has non-zero sparsity
-                if( in_row[j2] )
+                if( in_row[j2] ) {
+                    // j2 is in JN(i1) and JP(i2) and i2 != i1
                     forbidden[c2] = true;
+                }
                 itr2++;
             }
         }
