@@ -23,13 +23,11 @@ Release Notes for 2026
 
 pull_272 Branch
 ***************
-The ``cppad.symmetric`` coloring method, used by
+The speed of the ``cppad.symmetric`` coloring method was improved.
+This is used by
 :ref:`sparse_hes<sparse_hes@coloring@cppad.symmetric>` and
-:ref:`sparse_hessian<sparse_hessian@work@color_method>` ,
-chooses its colors faster when the sparsity pattern has many
-entries in each row; see
+:ref:`sparse_hessian<sparse_hessian@work@color_method>`; see
 `pull request 272 <https://github.com/coin-or/CppAD/pull/272>`_ .
-The colors that it chooses, and hence the Hessian values, are the same.
 
 mm-dd
 *****
