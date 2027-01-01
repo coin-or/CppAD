@@ -3,7 +3,7 @@
 // SPDX-FileContributor: 2003-22 Bradley M. Bell
 // ----------------------------------------------------------------------------
 
-# include <cppad/cppad.hpp>
+#include "test_inverse_hyperbolic.hpp"
 
 bool asinh(void)
 {   bool ok = true;
@@ -60,7 +60,7 @@ bool asinh(void)
     for(size_t order = 1; order < n_order; order++)
         ok   &= NearEqual(dw[order * n + 0], 0., eps, eps);
 
-    return ok;
+    return ok && test_inverse_hyperbolic(false);
 }
 
 // END C++
